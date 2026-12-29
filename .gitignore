@@ -1,0 +1,25 @@
+# Rust / Cargo
+/target
+src-tauri/target
+**/*.rs.bk
+*.pdb
+
+# Tauri Android generated project (recreated via `cargo tauri android init`)
+src-tauri/gen/
+
+# Build outputs / local artifacts
+dist/
+*.apk
+*.aab
+*.jks
+*.keystore
+*.idsig
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

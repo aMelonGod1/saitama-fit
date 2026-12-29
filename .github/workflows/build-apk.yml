@@ -1,0 +1,169 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-rust:
+    name: Rust Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Tauri Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libssl-dev \
+            pkg-config
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Run cargo test
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+  build-android-apk:
+    name: Build & Sign Android APK (arm64)
+    runs-on: ubuntu-latest
+    needs: test-rust
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Rust & Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK & Build Tools
+        run: |
+          ANDROID_SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-34" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;27.2.12479018"
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Install cargo-binstall
+        uses: taiki-e/install-action@cargo-binstall
+
+      - name: Install Tauri CLI v2
+        run: |
+          cargo binstall -y tauri-cli --version "^2" --locked || cargo install tauri-cli --version "^2" --locked
+          cargo tauri --version
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Initialize Tauri Android project
+        run: cargo tauri android init --ci
+
+      - name: Build arm64 Android APK
+        run: cargo tauri android build --apk --target aarch64
+
+      - name: Align & Sign APK
+        run: |
+          set -euo pipefail
+          APK_DIR="src-tauri/gen/android/app/build/outputs/apk"
+          RAW_APK="$(find "$APK_DIR" -type f -name '*.apk' | head -n 1)"
+          if [ -z "$RAW_APK" ] || [ ! -f "$RAW_APK" ]; then
+            echo "ERROR: No APK found under $APK_DIR"
+            find src-tauri/gen/android -maxdepth 6 -ls || true
+            exit 1
+          fi
+          echo "Found raw APK: $RAW_APK"
+
+          mkdir -p dist
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+
+          keytool -genkeypair -v \
+            -keystore saitama-release.jks \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -alias saitama \
+            -storepass saitamafit \
+            -keypass saitamafit \
+            -dname "CN=Saitama Fit, OU=Hero Association, O=Saitama Fit, L=Z-City, ST=Z, C=JP"
+
+          "$BUILD_TOOLS/zipalign" -p -f -v 4 "$RAW_APK" aligned.apk
+
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks saitama-release.jks \
+            --ks-key-alias saitama \
+            --ks-pass pass:saitamafit \
+            --key-pass pass:saitamafit \
+            --out dist/saitama-fit-arm64.apk \
+            aligned.apk
+
+          "$BUILD_TOOLS/apksigner" verify --verbose dist/saitama-fit-arm64.apk
+          ls -lh dist/saitama-fit-arm64.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: saitama-fit-arm64-apk
+          path: dist/saitama-fit-arm64.apk
+          if-no-files-found: error
+
+      - name: Determine release tag
+        id: release_tag
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="v1.0.0"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_tag.outputs.tag }}
+          name: "Saitama Fit ${{ steps.release_tag.outputs.tag }}"
+          body: |
+            ## Saitama Fit — Android APK (${{ steps.release_tag.outputs.tag }})
+
+            100 Push-ups. 100 Sit-ups. 100 Squats. 10 km Run. Every single day.
+
+            ### Direct Download
+            Download **`saitama-fit-arm64.apk`** below and install it on any arm64 Android device (enable *Install unknown apps* if prompted).
+
+            Built and signed automatically from commit `${{ github.sha }}`.
+          files: dist/saitama-fit-arm64.apk
+          make_latest: true

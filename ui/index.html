@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0F14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Saitama Fit — Daily Hero Training</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Sticky Hero Bar -->
+    <header class="top-bar">
+      <div class="top-bar-row">
+        <div class="brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+              <circle cx="18" cy="18" r="16" fill="#FACC15" stroke="#DC2626" stroke-width="2.5"/>
+              <path d="M12 22V14.5C12 13.1 13.1 12 14.5 12H15.5V16H16.5V11.5C16.5 10.7 17.2 10 18 10C18.8 10 19.5 10.7 19.5 11.5V16H20.5V12.5C20.5 11.7 21.2 11 22 11C22.8 11 23.5 11.7 23.5 12.5V16.5H24.5V14.5C24.5 13.7 25.2 13 26 13C26.8 13 27.5 13.7 27.5 14.5V20.5C27.5 23.8 24.8 26.5 21.5 26.5H17C14.2 26.5 12 24.5 12 22Z" fill="#DC2626"/>
+              <path d="M9.5 18.5C9.5 17.4 10.4 16.5 11.5 16.5H14V21.5H11.5C10.4 21.5 9.5 20.6 9.5 19.5V18.5Z" fill="#DC2626"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">SAITAMA <span>FIT</span></h1>
+            <span id="today-date-label" class="brand-date">DAILY QUEST</span>
+          </div>
+        </div>
+        <div class="top-badges">
+          <span id="hero-rank-badge" class="rank-badge rank-c">C-Class</span>
+          <span id="streak-pill" class="streak-pill" title="Current Daily Streak">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M10.8 1.6c.4 2.4-1.3 4.1-2.5 5.4-1.1 1.2-2.1 2.4-2.1 4.2 0 2.5 2 4.5 4.4 4.5 2.5 0 4.6-2 4.6-4.7 0-2.1-1.1-3.9-2.2-5.1-.1 1.1-.6 1.8-1.4 2.1.5-2.1.5-4.3-.8-6.4z"/>
+            </svg>
+            <span id="streak-value">0d</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Limiter Progress Bar -->
+      <div class="limiter-strip">
+        <div class="limiter-meta">
+          <span class="limiter-label">LIMITER BREAK (3-YR PATH)</span>
+          <span id="limiter-percent-text" class="limiter-value">0.0% · 0/1095d</span>
+        </div>
+        <div class="limiter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="limiter-progressbar">
+          <div id="limiter-fill" class="limiter-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content">
+      <!-- ==================== TODAY VIEW ==================== -->
+      <section id="view-today" class="view active" aria-label="Today's Training">
+        <!-- Celebratory Banner -->
+        <div id="quest-complete-banner" class="quest-banner hidden" role="status" aria-live="polite">
+          <div class="quest-banner-glow"></div>
+          <div class="quest-banner-content">
+            <div class="quest-banner-eyebrow">★ ALL 4 TARGETS SHATTERED ★</div>
+            <h2 class="quest-banner-title">LIMITER BROKEN</h2>
+            <p class="quest-banner-sub">DAILY QUEST COMPLETE — "I'M JUST A GUY WHO'S A HERO FOR FUN."</p>
+          </div>
+        </div>
+
+        <!-- Daily Summary Strip -->
+        <div class="daily-overview">
+          <div class="daily-overview-text">
+            <span class="section-kicker">TODAY'S REGIMEN</span>
+            <span id="daily-difficulty-chip" class="difficulty-chip">Saitama · 100%</span>
+          </div>
+          <div class="daily-progress-pill">
+            <span id="daily-completion-pct">0%</span> DONE
+          </div>
+        </div>
+
+        <!-- 4 Workout Cards -->
+        <div class="workout-grid">
+          <!-- Push-ups -->
+          <article class="workout-card" data-exercise="pushups" id="card-pushups">
+            <div class="workout-card-head">
+              <div class="ring-wrap">
+                <svg class="progress-ring" viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
+                  <circle class="ring-bg" cx="32" cy="32" r="26" />
+                  <circle class="ring-fg" id="ring-pushups" cx="32" cy="32" r="26" />
+                </svg>
+                <span class="ring-pct" id="pct-pushups">0%</span>
+              </div>
+              <div class="workout-info">
+                <div class="workout-title-row">
+                  <h3 class="workout-name">Push-ups</h3>
+                  <span class="done-tag hidden" id="done-pushups">MAX</span>
+                </div>
+                <div class="workout-count">
+                  <span id="val-pushups" class="count-current">0</span>
+                  <span class="count-sep">/</span>
+                  <span id="tgt-pushups" class="count-target">100</span>
+                  <span class="count-unit">reps</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-bar-track">
+              <div class="card-bar-fill" id="bar-pushups" style="width: 0%"></div>
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn-delta btn-minus" data-action="reps" data-exercise="pushups" data-delta="-5" aria-label="Subtract 5 push-ups">-5</button>
+              <button type="button" class="btn-delta" data-action="reps" data-exercise="pushups" data-delta="1" aria-label="Add 1 push-up">+1</button>
+              <button type="button" class="btn-delta" data-action="reps" data-exercise="pushups" data-delta="10" aria-label="Add 10 push-ups">+10</button>
+              <button type="button" class="btn-delta btn-boost" data-action="reps" data-exercise="pushups" data-delta="25" aria-label="Add 25 push-ups">+25</button>
+            </div>
+          </article>
+
+          <!-- Sit-ups -->
+          <article class="workout-card" data-exercise="situps" id="card-situps">
+            <div class="workout-card-head">
+              <div class="ring-wrap">
+                <svg class="progress-ring" viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
+                  <circle class="ring-bg" cx="32" cy="32" r="26" />
+                  <circle class="ring-fg" id="ring-situps" cx="32" cy="32" r="26" />
+                </svg>
+                <span class="ring-pct" id="pct-situps">0%</span>
+              </div>
+              <div class="workout-info">
+                <div class="workout-title-row">
+                  <h3 class="workout-name">Sit-ups</h3>
+                  <span class="done-tag hidden" id="done-situps">MAX</span>
+                </div>
+                <div class="workout-count">
+                  <span id="val-situps" class="count-current">0</span>
+                  <span class="count-sep">/</span>
+                  <span id="tgt-situps" class="count-target">100</span>
+                  <span class="count-unit">reps</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-bar-track">
+              <div class="card-bar-fill" id="bar-situps" style="width: 0%"></div>
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn-delta btn-minus" data-action="reps" data-exercise="situps" data-delta="-5" aria-label="Subtract 5 sit-ups">-5</button>
+              <button type="button" class="btn-delta" data-action="reps" data-exercise="situps" data-delta="1" aria-label="Add 1 sit-up">+1</button>
+              <button type="button" class="btn-delta" data-action="reps" data-exercise="situps" data-delta="10" aria-label="Add 10 sit-ups">+10</button>
+              <button type="button" class="btn-delta btn-boost" data-action="reps" data-exercise="situps" data-delta="25" aria-label="Add 25 sit-ups">+25</button>
+            </div>
+          </article>
+
+          <!-- Squats -->
+          <article class="workout-card" data-exercise="squats" id="card-squats">
+            <div class="workout-card-head">
+              <div class="ring-wrap">
+                <svg class="progress-ring" viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
+                  <circle class="ring-bg" cx="32" cy="32" r="26" />
+                  <circle class="ring-fg" id="ring-squats" cx="32" cy="32" r="26" />
+                </svg>
+                <span class="ring-pct" id="pct-squats">0%</span>
+              </div>
+              <div class="workout-info">
+                <div class="workout-title-row">
+                  <h3 class="workout-name">Squats</h3>
+                  <span class="done-tag hidden" id="done-squats">MAX</span>
+                </div>
+                <div class="workout-count">
+                  <span id="val-squats" class="count-current">0</span>
+                  <span class="count-sep">/</span>
+                  <span id="tgt-squats" class="count-target">100</span>
+                  <span class="count-unit">reps</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-bar-track">
+              <div class="card-bar-fill" id="bar-squats" style="width: 0%"></div>
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn-delta btn-minus" data-action="reps" data-exercise="squats" data-delta="-5" aria-label="Subtract 5 squats">-5</button>
+              <button type="button" class="btn-delta" data-action="reps" data-exercise="squats" data-delta="1" aria-label="Add 1 squat">+1</button>
+              <button type="button" class="btn-delta" data-action="reps" data-exercise="squats" data-delta="10" aria-label="Add 10 squats">+10</button>
+              <button type="button" class="btn-delta btn-boost" data-action="reps" data-exercise="squats" data-delta="25" aria-label="Add 25 squats">+25</button>
+            </div>
+          </article>
+
+          <!-- 10 km Run -->
+          <article class="workout-card workout-card-run" data-exercise="run" id="card-run">
+            <div class="workout-card-head">
+              <div class="ring-wrap">
+                <svg class="progress-ring" viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
+                  <circle class="ring-bg" cx="32" cy="32" r="26" />
+                  <circle class="ring-fg ring-run" id="ring-run" cx="32" cy="32" r="26" />
+                </svg>
+                <span class="ring-pct" id="pct-run">0%</span>
+              </div>
+              <div class="workout-info">
+                <div class="workout-title-row">
+                  <h3 class="workout-name" id="run-card-title">10 km Run</h3>
+                  <span class="done-tag hidden" id="done-run">MAX</span>
+                </div>
+                <div class="workout-count">
+                  <span id="val-run" class="count-current">0.0</span>
+                  <span class="count-sep">/</span>
+                  <span id="tgt-run" class="count-target">10</span>
+                  <span class="count-unit">km</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-bar-track">
+              <div class="card-bar-fill bar-run" id="bar-run" style="width: 0%"></div>
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn-delta btn-minus" data-action="run" data-delta="-0.5" aria-label="Subtract 0.5 km">-0.5 km</button>
+              <button type="button" class="btn-delta" data-action="run" data-delta="0.5" aria-label="Add 0.5 km">+0.5 km</button>
+              <button type="button" class="btn-delta" data-action="run" data-delta="1" aria-label="Add 1 km">+1 km</button>
+              <button type="button" class="btn-delta btn-boost" data-action="run" data-delta="2" aria-label="Add 2 km">+2 km</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Built-in Workout Timer / Rest Timer -->
+        <section class="panel timer-panel" aria-label="Workout and Rest Timer">
+          <div class="panel-header">
+            <h3 class="panel-title">TRAINING TIMER</h3>
+            <div class="timer-mode-switch" role="tablist" aria-label="Timer Mode">
+              <button type="button" id="mode-stopwatch" class="mode-btn active" role="tab" aria-selected="true">Stopwatch</button>
+              <button type="button" id="mode-rest" class="mode-btn" role="tab" aria-selected="false">Rest Timer</button>
+            </div>
+          </div>
+
+          <div class="timer-display-wrap">
+            <div id="timer-display" class="timer-display">00:00.0</div>
+            <div id="timer-status" class="timer-status">READY</div>
+          </div>
+
+          <div id="rest-presets" class="rest-presets hidden">
+            <button type="button" class="preset-btn" data-seconds="30">30s</button>
+            <button type="button" class="preset-btn active" data-seconds="60">60s</button>
+            <button type="button" class="preset-btn" data-seconds="90">90s</button>
+            <button type="button" class="preset-btn" data-seconds="120">2m</button>
+          </div>
+
+          <div class="timer-progress-track hidden" id="rest-progress-track">
+            <div class="timer-progress-fill" id="rest-progress-fill" style="width: 100%"></div>
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" id="timer-toggle-btn" class="btn-primary">START</button>
+            <button type="button" id="timer-reset-btn" class="btn-secondary">RESET</button>
+          </div>
+        </section>
+
+        <!-- Daily Saitama Rules -->
+        <section class="panel habits-panel" aria-label="Daily Saitama Rules">
+          <div class="panel-header">
+            <h3 class="panel-title">DAILY SAITAMA RULES</h3>
+            <span id="habits-count" class="panel-badge">0/3</span>
+          </div>
+          <div class="habit-list">
+            <button type="button" class="habit-item" id="habit-no_ac" data-habit="no_ac" aria-pressed="false">
+              <div class="habit-copy">
+                <span class="habit-name">No AC / Heat</span>
+                <span class="habit-desc">Strengthen the mind in summer heat &amp; winter cold</span>
+              </div>
+              <span class="toggle-switch" aria-hidden="true"><span class="toggle-knob"></span></span>
+            </button>
+
+            <button type="button" class="habit-item" id="habit-banana_breakfast" data-habit="banana_breakfast" aria-pressed="false">
+              <div class="habit-copy">
+                <span class="habit-name">Banana Breakfast</span>
+                <span class="habit-desc">Just a banana in the morning is fine</span>
+              </div>
+              <span class="toggle-switch" aria-hidden="true"><span class="toggle-knob"></span></span>
+            </button>
+
+            <button type="button" class="habit-item" id="habit-three_meals" data-habit="three_meals" aria-pressed="false">
+              <div class="habit-copy">
+                <span class="habit-name">3 Meals a Day</span>
+                <span class="habit-desc">Never skip meals — fuel your training</span>
+              </div>
+              <span class="toggle-switch" aria-hidden="true"><span class="toggle-knob"></span></span>
+            </button>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================== HISTORY & RANK VIEW ==================== -->
+      <section id="view-history" class="view" aria-label="History and Hero Rank">
+        <!-- 30-Day Heatmap -->
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">30-DAY TRAINING HEATMAP</h3>
+              <p class="panel-sub">Tap any day to inspect reps &amp; distance</p>
+            </div>
+            <span id="heatmap-completed-badge" class="panel-badge">0 DONE</span>
+          </div>
+
+          <div id="heatmap-grid" class="heatmap-grid" role="grid" aria-label="Last 30 days training activity"></div>
+
+          <div class="heatmap-legend">
+            <span>Less</span>
+            <span class="legend-cell lvl-0" title="No activity"></span>
+            <span class="legend-cell lvl-1" title="Started (1-49%)"></span>
+            <span class="legend-cell lvl-2" title="Pushing (50-99%)"></span>
+            <span class="legend-cell lvl-3" title="Daily Quest Complete"></span>
+            <span>Complete</span>
+          </div>
+
+          <div id="heatmap-detail" class="heatmap-detail">
+            Select a tile above to view that day's log.
+          </div>
+        </section>
+
+        <!-- Lifetime Totals -->
+        <section class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">LIFETIME TOTALS</h3>
+            <span id="best-streak-badge" class="panel-badge">BEST: 0d</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-tile">
+              <span class="stat-value" id="total-pushups">0</span>
+              <span class="stat-label">Push-ups</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="total-situps">0</span>
+              <span class="stat-label">Sit-ups</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="total-squats">0</span>
+              <span class="stat-label">Squats</span>
+            </div>
+            <div class="stat-tile stat-tile-accent">
+              <span class="stat-value" id="total-run">0.0</span>
+              <span class="stat-label">Total km</span>
+            </div>
+          </div>
+          <div class="lifetime-footer">
+            <span>Total Quests Completed: <strong id="total-days-completed">0</strong></span>
+            <span>Current Streak: <strong id="history-streak">0d</strong></span>
+          </div>
+        </section>
+
+        <!-- Hero Class Rank Ladder -->
+        <section class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">HERO ASSOCIATION RANK LADDER</h3>
+            <span id="ladder-current-rank" class="panel-badge">C-Class</span>
+          </div>
+          <ol id="rank-ladder" class="rank-ladder"></ol>
+        </section>
+      </section>
+
+      <!-- ==================== SETTINGS VIEW ==================== -->
+      <section id="view-settings" class="view" aria-label="Settings">
+        <!-- Difficulty Tier Selector -->
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">DIFFICULTY TIER</h3>
+              <p class="panel-sub">Scales your daily push-ups, sit-ups, squats &amp; run targets</p>
+            </div>
+          </div>
+          <div id="difficulty-list" class="difficulty-list" role="radiogroup" aria-label="Difficulty Tier"></div>
+        </section>
+
+        <!-- Reset Today -->
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">DAILY LOG CONTROL</h3>
+              <p class="panel-sub">Clear today's reps, distance, and Saitama rules</p>
+            </div>
+          </div>
+          <button type="button" id="open-reset-modal-btn" class="btn-danger">RESET TODAY'S PROGRESS</button>
+        </section>
+
+        <!-- Saitama's Speech Quote -->
+        <section class="panel quote-panel">
+          <div class="quote-badge">SAITAMA'S SECRET TO STRENGTH</div>
+          <blockquote class="saitama-quote">
+            "100 push-ups, 100 sit-ups, 100 squats, and a 10 km run — <strong>EVERY SINGLE DAY!</strong>
+            And of course, make sure you eat three meals a day. Just a banana in the morning is fine.
+            But the most important thing is to never use the AC or heat in the summer or winter, so that you can strengthen the mind.
+            Do it even when you're spitting blood and your arms make weird clicking noises. Keep going until your hair falls out!"
+          </blockquote>
+          <div class="quote-author">— SAITAMA, HERO FOR FUN</div>
+        </section>
+
+        <div id="runtime-mode-indicator" class="runtime-footer">Initializing...</div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button type="button" class="nav-btn active" data-tab="today" aria-current="page">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+        <span>Today</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="history">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
+        </svg>
+        <span>History</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- In-App Reset Confirmation Modal -->
+  <div id="reset-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-card">
+      <h3 id="reset-modal-title" class="modal-title">Reset Today's Training?</h3>
+      <p class="modal-body">This will zero out today's push-ups, sit-ups, squats, run distance, and daily rules. Past history will not be deleted.</p>
+      <div class="modal-actions">
+        <button type="button" id="cancel-reset-btn" class="btn-secondary">CANCEL</button>
+        <button type="button" id="confirm-reset-btn" class="btn-danger">YES, RESET</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
